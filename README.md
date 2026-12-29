@@ -1,5 +1,9 @@
 # Nine Lives Curling Club
 
+[![make.fun competition](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/c/best-curling-game-20261228-2125)
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/wonb1inn/nine-lives-curling-club/rank.svg)](https://make.fun/c/best-curling-game-20261228-2125)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/wonb1inn/nine-lives-curling-club/reward.svg)](https://make.fun/c/best-curling-game-20261228-2125)
+
 A complete, original curling game that runs offline in a desktop browser
 from its own static files. You skip the orange **Marmalade Paws** against
 the computer's teal **Midnight Whiskers** over four ends, six stones a
