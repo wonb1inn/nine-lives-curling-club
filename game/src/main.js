@@ -357,6 +357,17 @@ attachInput(canvas, {
   },
 });
 
+// On-screen buttons for touch screens without a keyboard.
+for (const [id, action] of [
+  ['btn-spin-down', () => { spinSteps = Math.max(-2, spinSteps - 1); }],
+  ['btn-spin-up', () => { spinSteps = Math.min(2, spinSteps + 1); }],
+  ['btn-help', () => { helpOpen = !helpOpen; }],
+  ['btn-restart', () => resetMatch()],
+]) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', action);
+}
+
 resetMatch();
 requestAnimationFrame(frame);
 

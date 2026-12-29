@@ -23,6 +23,37 @@ export function attachInput(canvas, handlers) {
     handlers.onPress(x, y);
   });
   window.addEventListener('mouseup', () => handlers.onRelease());
+
+  // Touch plays the same way: touch to aim and charge, drag to adjust
+  // the line, lift to throw; touch again while sliding to sweep.
+  const touchCoords = (event) => toGameCoords(event.changedTouches[0]);
+  canvas.addEventListener(
+    'touchstart',
+    (event) => {
+      event.preventDefault();
+      const { x, y } = touchCoords(event);
+      handlers.onAim(x, y);
+      handlers.onPress(x, y);
+    },
+    { passive: false },
+  );
+  canvas.addEventListener(
+    'touchmove',
+    (event) => {
+      event.preventDefault();
+      const { x, y } = touchCoords(event);
+      handlers.onAim(x, y);
+    },
+    { passive: false },
+  );
+  canvas.addEventListener(
+    'touchend',
+    (event) => {
+      event.preventDefault();
+      handlers.onRelease();
+    },
+    { passive: false },
+  );
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
   const sweepKeys = new Set(['KeyS', 'ShiftLeft', 'ShiftRight']);

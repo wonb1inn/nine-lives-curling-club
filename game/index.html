@@ -10,9 +10,15 @@
 <main id="stage">
   <canvas id="rink" width="1280" height="720"></canvas>
   <p id="controls">
-    Mouse aim &middot; hold mouse / Space to charge, release to throw &middot;
+    Mouse or touch aim &middot; hold to charge, release to throw &middot;
     A / D set the turn &middot; hold S to sweep &middot; H help &middot; R restart
   </p>
+  <div id="buttons">
+    <button id="btn-spin-down" type="button">Turn &minus;</button>
+    <button id="btn-spin-up" type="button">Turn +</button>
+    <button id="btn-help" type="button">Help</button>
+    <button id="btn-restart" type="button">Restart</button>
+  </div>
 </main>
 <script type="module" src="src/main.js"></script>
 </body>
