@@ -1,0 +1,63 @@
+// Mouse and keyboard input, translated into game intentions.
+
+import { VIEW } from './config.js';
+
+// handlers: onAim(x, y), onPress(), onRelease(), onSpin(delta),
+//           onSweepKey(down), onKey(action) for 'restart' | 'help' | 'cancel'
+export function attachInput(canvas, handlers) {
+  const toGameCoords = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * VIEW.width,
+      y: ((event.clientY - rect.top) / rect.height) * VIEW.height,
+    };
+  };
+
+  canvas.addEventListener('mousemove', (event) => {
+    const { x, y } = toGameCoords(event);
+    handlers.onAim(x, y);
+  });
+  canvas.addEventListener('mousedown', (event) => {
+    const { x, y } = toGameCoords(event);
+    handlers.onPress(x, y);
+  });
+  window.addEventListener('mouseup', () => handlers.onRelease());
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+
+  const sweepKeys = new Set(['KeyS', 'ShiftLeft', 'ShiftRight']);
+  window.addEventListener('keydown', (event) => {
+    if (event.repeat) {
+      if (sweepKeys.has(event.code)) event.preventDefault();
+      return;
+    }
+    switch (event.code) {
+      case 'Space':
+        event.preventDefault();
+        handlers.onPress(null, null);
+        break;
+      case 'KeyA':
+      case 'ArrowLeft':
+        handlers.onSpin(-1);
+        break;
+      case 'KeyD':
+      case 'ArrowRight':
+        handlers.onSpin(1);
+        break;
+      case 'KeyR':
+        handlers.onKey('restart');
+        break;
+      case 'KeyH':
+        handlers.onKey('help');
+        break;
+      case 'Escape':
+        handlers.onKey('cancel');
+        break;
+      default:
+        if (sweepKeys.has(event.code)) handlers.onSweepKey(true);
+    }
+  });
+  window.addEventListener('keyup', (event) => {
+    if (event.code === 'Space') handlers.onRelease();
+    if (sweepKeys.has(event.code)) handlers.onSweepKey(false);
+  });
+}
