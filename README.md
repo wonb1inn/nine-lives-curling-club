@@ -36,7 +36,12 @@ The game loads nothing from the network: every script, style and sound
 - **Hold S, Shift or mouse while sliding** — sweep. Sweeping carries
   the stone farther and holds it straighter; the brush trail shows
   where the sweepers have worked.
-- **H** — help. **R** — restart the match.
+- **H** — help. **R** — restart the match. **M** — sound on/off.
+
+Gold rings mark the stones counting at any moment, and on your turn
+the skip's call at the top of the sheet suggests a guard, a draw or a
+take-out from the position — a hint from the same read the AI uses,
+never an order.
 
 ### Rules as played
 

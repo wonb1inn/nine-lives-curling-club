@@ -3,7 +3,8 @@
 import { VIEW } from './config.js';
 
 // handlers: onAim(x, y), onPress(), onRelease(), onSpin(delta),
-//           onSweepKey(down), onKey(action) for 'restart' | 'help' | 'cancel'
+//           onSweepKey(down), onKey(action) for
+//           'restart' | 'help' | 'cancel' | 'mute'
 export function attachInput(canvas, handlers) {
   const toGameCoords = (event) => {
     const rect = canvas.getBoundingClientRect();
@@ -48,6 +49,9 @@ export function attachInput(canvas, handlers) {
         break;
       case 'KeyH':
         handlers.onKey('help');
+        break;
+      case 'KeyM':
+        handlers.onKey('mute');
         break;
       case 'Escape':
         handlers.onKey('cancel');

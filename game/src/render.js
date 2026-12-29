@@ -313,6 +313,27 @@ function drawTopBar(ctx, view) {
   }
 }
 
+// The skip's call for the player's next stone, read from the house the
+// same way the AI reads it. A hint, never an order.
+function drawCallChip(ctx, view) {
+  if (!view.callHint) return;
+  const label = `Skip's call: ${view.callHint}`;
+  ctx.font = `700 15px ${FONT}`;
+  const w = ctx.measureText(label).width + 64;
+  const x = (VIEW.width - w) / 2;
+  const y = SHEET.top + 12;
+  roundRect(ctx, x, y, w, 36, 18);
+  ctx.fillStyle = 'rgba(13,28,48,0.88)';
+  ctx.fill();
+  ctx.strokeStyle = TEAMS.player.stone;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  drawPaw(ctx, x + 26, y + 19, 13, TEAMS.player.stone);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f3f7fb';
+  ctx.fillText(label, x + 48, y + 24);
+}
+
 function drawPreview(ctx, view) {
   if (!view.preview) return;
   const { points, end, hitStone } = view.preview;
@@ -505,9 +526,9 @@ function drawBanner(ctx, view) {
 
 function drawHelp(ctx) {
   const w = 700;
-  const h = 430;
+  const h = 492;
   const x = (VIEW.width - w) / 2;
-  const y = 138;
+  const y = 108;
   roundRect(ctx, x, y, w, h, 20);
   ctx.fillStyle = 'rgba(13,28,48,0.96)';
   ctx.fill();
@@ -523,7 +544,9 @@ function drawHelp(ctx) {
     'Hold mouse or Space — charge the weight, release to throw.',
     'A / D or arrow keys — set the turn (spin) before throwing.',
     'Hold S, Shift or mouse while sliding — sweep: farther, straighter.',
-    'Esc — cancel a charge.   R — restart.   H — this help.',
+    'Esc — cancel a charge.   R — restart.   M — sound.   H — help.',
+    'Gold rings mark the stones counting right now; the skip’s',
+    'call at the top suggests guard, draw or take-out.',
     '',
     'Six stones a side, four ends. Closest stone to the button',
     'scores one for every stone nearer than the other side’s best.',
@@ -556,6 +579,7 @@ export function drawGame(ctx, view) {
     drawCatFace(ctx, SHEET.startX - 54, SHEET.centerY - 52, 20, TEAMS.ai.stone, TEAMS.ai.ink);
   }
   drawBrushTrail(ctx, view);
+  drawCallChip(ctx, view);
   drawTopBar(ctx, view);
   drawBottomBar(ctx, view);
   drawBanner(ctx, view);

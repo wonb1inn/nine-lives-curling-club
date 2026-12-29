@@ -28,32 +28,46 @@ function guardInLane(stones, team) {
 }
 
 // Pick the shot kind from the position, the way a skip would call it.
-export function callAiShot(match) {
+// The same read serves the AI's own stones and the hint shown to the
+// player, so both skips judge the house by one set of eyes.
+export function callShot(match, team) {
   const stones = match.stones;
-  const aiBest = bestStoneOf(stones, 'ai');
-  const playerBest = bestStoneOf(stones, 'player');
-  const aiLeft = stonesRemaining(match, 'ai');
+  const other = team === 'ai' ? 'player' : 'ai';
+  const myBest = bestStoneOf(stones, team);
+  const theirBest = bestStoneOf(stones, other);
+  const myLeft = stonesRemaining(match, team);
   const thrownTotal = match.thrown.player + match.thrown.ai;
 
-  if (playerBest && (!aiBest || distanceToButton(playerBest) < distanceToButton(aiBest))) {
+  if (theirBest && (!myBest || distanceToButton(theirBest) < distanceToButton(myBest))) {
     // Early in the end, drawing around a stone that is not buried is
     // better than trading take-outs.
-    const buried = distanceToButton(playerBest) < 52;
-    if (thrownTotal >= 4 || buried || aiLeft <= 2) {
-      return { kind: 'takeout', target: playerBest };
+    const buried = distanceToButton(theirBest) < 52;
+    if (thrownTotal >= 4 || buried || myLeft <= 2) {
+      return { kind: 'takeout', target: theirBest };
     }
     return { kind: 'draw', target: null };
   }
 
-  if (aiBest && aiLeft > 1 && !guardInLane(stones, 'ai')) {
+  if (myBest && myLeft > 1 && !guardInLane(stones, team)) {
     // Sitting shot stone with stones in hand: protect it.
-    return { kind: 'guard', target: aiBest };
+    return { kind: 'guard', target: myBest };
   }
-  if (aiBest && aiLeft === 1 && playerBest) {
+  if (myBest && myLeft === 1 && theirBest) {
     // Last stone, already counting: guard the house rather than risk it.
-    return { kind: 'guard', target: aiBest };
+    return { kind: 'guard', target: myBest };
   }
   return { kind: 'draw', target: null };
+}
+
+export function callAiShot(match) {
+  return callShot(match, 'ai');
+}
+
+// The call in words, for the player's skip hint and the AI's line.
+export function shotCallLabel(call) {
+  if (call.kind === 'takeout') return 'Take-out — clear their shot stone';
+  if (call.kind === 'guard') return 'Guard — protect your shot stone';
+  return 'Draw — settle on the button';
 }
 
 function desiredPoint(match, call) {

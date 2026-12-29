@@ -8,13 +8,21 @@ import {
   currentThrower,
   endComplete,
   endLabel,
+  scoreEnd,
   startNextEnd,
   stonesRemaining,
 } from './state.js';
-import { chooseAiShot } from './ai.js';
+import { callShot, chooseAiShot, shotCallLabel } from './ai.js';
 import { RESTART_BUTTON, drawGame } from './render.js';
 import { attachInput } from './input.js';
-import { playEndChime, playRelease, playStoneClick, setSweeping, unlockAudio } from './audio.js';
+import {
+  playEndChime,
+  playRelease,
+  playStoneClick,
+  setMuted,
+  setSweeping,
+  unlockAudio,
+} from './audio.js';
 
 const canvas = document.getElementById('rink');
 const ctx = canvas.getContext('2d');
@@ -37,6 +45,7 @@ let sweepKeyDown = false;
 let mouseSweepDown = false;
 let sweepingNow = false;
 let hoverRestart = false;
+let muted = false;
 let trailClock = 0;
 let clickClock = 0;
 let elapsed = 0;
@@ -257,7 +266,19 @@ function render() {
     brushTrail,
     stoneTrail,
     banner,
-    countingIds,
+    // Live counting stones wear the gold ring between throws, so the
+    // house reads at a glance; the end banner keeps its own set.
+    countingIds:
+      phase === 'sliding'
+        ? []
+        : countingIds.length > 0
+          ? countingIds
+          : scoreEnd(match.stones).counting.map((s) => s.id),
+    callHint:
+      phase === 'aim' || phase === 'charging'
+        ? shotCallLabel(callShot(match, 'player'))
+        : null,
+    muted,
     helpOpen,
     hoverRestart,
   });
@@ -323,6 +344,11 @@ attachInput(canvas, {
   onKey(action) {
     if (action === 'restart') resetMatch();
     if (action === 'help') helpOpen = !helpOpen;
+    if (action === 'mute') {
+      muted = !muted;
+      setMuted(muted);
+      message = muted ? 'Sound off. M turns it back on.' : 'Sound on.';
+    }
     if (action === 'cancel' && phase === 'charging') {
       phase = 'aim';
       power = null;

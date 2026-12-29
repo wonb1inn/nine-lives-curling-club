@@ -3,8 +3,16 @@
 
 let ctx = null;
 let sweepNodes = null;
+let muted = false;
+
+// M toggles every rink sound; sweeping hush stops at once.
+export function setMuted(on) {
+  muted = on;
+  if (muted) setSweeping(false);
+}
 
 function ensureContext() {
+  if (muted) return null;
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -61,7 +69,8 @@ export function playRelease() {
 
 // Looping brush hush while sweeping; call setSweeping(false) to stop.
 export function setSweeping(on) {
-  const context = ensureContext();
+  if (on && muted) return;
+  const context = ctx || ensureContext();
   if (!context) return;
   if (on && !sweepNodes) {
     const source = context.createBufferSource();
